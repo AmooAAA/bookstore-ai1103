@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>📚 書況分析系統</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; margin-top: 50px; }
+        input[type=file] { margin: 10px; }
+        button { padding: 10px 20px; margin-top: 20px; cursor: pointer; }
+        #result { margin-top: 30px; font-size: 18px; }
+    </style>
+</head>
+<body>
+    <h1>📚 二手書書況分析系統</h1>
+    <form id="uploadForm" enctype="multipart/form-data">
+        <p>請上傳書籍三視角圖片（front, spine, back）：</p>
+        <input type="file" name="front" accept="image/*"><br>
+        <input type="file" name="spine" accept="image/*"><br>
+        <input type="file" name="back" accept="image/*"><br>
+        <button type="submit">開始分析</button>
+    </form>
+
+    <div id="result"></div>
+
+    <script>
+        const form = document.getElementById("uploadForm");
+        const resultDiv = document.getElementById("result");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const formData = new FormData(form);
+            resultDiv.innerHTML = "分析中...";
+
+            const res = await fetch("/predict", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await res.json();
+            if (data.error) {
+                resultDiv.innerHTML = `<p style='color:red;'>錯誤：${data.error}</p>`;
+            } else {
+                resultDiv.innerHTML = `
+                    <h3>分析結果：</h3>
+                    <p><b>等級：</b> ${data.level}</p>
+                    <p><b>分數：</b> ${data.score} / 3.0</p>
+                    <p><b>詳細描述：</b> ${data.desc}</p>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
